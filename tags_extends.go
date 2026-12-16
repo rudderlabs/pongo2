@@ -31,7 +31,7 @@ func tagExtendsParser(doc *Parser, start *Token, arguments *Parser) (INodeTag, *
 		// Parse the parent
 		parentTemplate, err := doc.template.set.FromFile(parentFilename)
 		if err != nil {
-			return nil, err.(*Error)
+			return nil, asPongoError(err)
 		}
 
 		// Keep track of things
