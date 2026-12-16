@@ -48,22 +48,23 @@ func (node *tagIncludeNode) Execute(ctx *ExecutionContext, writer TemplateWriter
 
 		includedTpl, err2 := ctx.template.set.FromFile(includedFilename)
 		if err2 != nil {
+			pongoErr := asPongoError(err2)
 			// if this is ReadFile error, and "if_exists" flag is enabled
-			if node.ifExists && err2.(*Error).Sender == "fromfile" {
+			if node.ifExists && pongoErr.Sender == "fromfile" {
 				return nil
 			}
-			return err2.(*Error)
+			return pongoErr
 		}
 		err2 = includedTpl.ExecuteWriter(includeCtx, writer)
 		if err2 != nil {
-			return err2.(*Error)
+			return asPongoError(err2)
 		}
 		return nil
 	}
 	// Template is already parsed with static filename
 	err := node.tpl.ExecuteWriter(includeCtx, writer)
 	if err != nil {
-		return err.(*Error)
+		return asPongoError(err)
 	}
 	return nil
 }
@@ -92,11 +93,12 @@ func tagIncludeParser(doc *Parser, start *Token, arguments *Parser) (INodeTag, *
 		includeNode.filename = includedFilename
 		includedTpl, err := doc.template.set.FromFile(includedFilename)
 		if err != nil {
+			pongoErr := asPongoError(err)
 			// if this is ReadFile error, and "if_exists" token presents we should create and empty node
-			if err.(*Error).Sender == "fromfile" && ifExists {
+			if pongoErr.Sender == "fromfile" && ifExists {
 				return &tagIncludeEmptyNode{}, nil
 			}
-			return nil, err.(*Error).updateFromTokenIfNeeded(doc.template, filenameToken)
+			return nil, pongoErr.updateFromTokenIfNeeded(doc.template, filenameToken)
 		}
 		includeNode.tpl = includedTpl
 	} else {

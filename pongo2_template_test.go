@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -50,12 +51,7 @@ type comment struct {
 }
 
 func isAdmin(u *user) bool {
-	for _, a := range adminList {
-		if a == u.Name {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(adminList, u.Name)
 }
 
 func (u *user) Is_admin() *pongo2.Value {
@@ -667,7 +663,7 @@ func TestTemplates(t *testing.T) {
 			if !bytes.Equal(testOut, tplOut) {
 				t.Logf("Template (rendered) '%s': '%s'", match, tplOut)
 				errFilename := filepath.Base(fmt.Sprintf("%s.error", match))
-				err := os.WriteFile(errFilename, []byte(tplOut), 0o600)
+				err := os.WriteFile(errFilename, tplOut, 0o600)
 				if err != nil {
 					t.Fatal(err.Error())
 				}

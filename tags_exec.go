@@ -20,7 +20,7 @@ func (node *tagExecNode) Execute(ctx *ExecutionContext, writer TemplateWriter) *
 	templateSet := ctx.template.set
 	currentTemplate, err2 := templateSet.FromBytes(temp.Bytes())
 	if err2 != nil {
-		return err2.(*Error)
+		return asPongoError(err2)
 	}
 
 	err = currentTemplate.root.Execute(ctx, writer)

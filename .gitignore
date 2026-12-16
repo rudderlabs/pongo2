@@ -40,4 +40,5 @@ tpl-error.out
 *.error
 /profile
 /coverage.out
+/coverage.txt
 /pongo2_internal_test.ignore

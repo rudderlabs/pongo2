@@ -2,6 +2,7 @@ package pongo2
 
 import (
 	"bufio"
+	"errors"
 	"fmt"
 	"os"
 )
@@ -20,6 +21,16 @@ type Error struct {
 	Token     *Token
 	Sender    string
 	OrigError error
+}
+
+func asPongoError(err error) *Error {
+	if err == nil {
+		return nil
+	}
+	if pongoErr, ok := errors.AsType[*Error](err); ok {
+		return pongoErr
+	}
+	return &Error{OrigError: err}
 }
 
 func (e *Error) updateFromTokenIfNeeded(template *Template, t *Token) *Error {

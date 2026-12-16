@@ -1,0 +1,20 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "b3ee75aee9dd04f9e029b8c5431659445991e7cf",
+  "packages": {
+    ".": {
+      "release-type": "go",
+      "include-component-in-tag": false,
+      "bump-minor-pre-major": true,
+      "pull-request-title-pattern": "chore: release ${version}",
+      "changelog-sections": [
+        { "type": "feat", "section": "Features", "hidden": false },
+        { "type": "fix", "section": "Bug Fixes", "hidden": false },
+        { "type": "chore", "section": "Miscellaneous", "hidden": false },
+        { "type": "refactor", "section": "Miscellaneous", "hidden": false },
+        { "type": "test", "section": "Miscellaneous", "hidden": false },
+        { "type": "doc", "section": "Documentation", "hidden": false }
+      ]
+    }
+  }
+}

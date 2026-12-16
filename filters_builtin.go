@@ -33,6 +33,7 @@ import (
 	"net/url"
 	"reflect"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -135,7 +136,7 @@ func filterTruncateHTMLHelper(value string, newOutput *bytes.Buffer, cond func()
 
 					newOutput.WriteString("/")
 
-					tag := ""
+					var tag strings.Builder
 					idx++ // consume "/"
 
 					for idx < vLen {
@@ -150,7 +151,7 @@ func filterTruncateHTMLHelper(value string, newOutput *bytes.Buffer, cond func()
 							idx++ // consume ">"
 							break
 						}
-						tag += string(c2)
+						tag.WriteString(string(c2))
 						idx += size2
 					}
 
@@ -158,7 +159,7 @@ func filterTruncateHTMLHelper(value string, newOutput *bytes.Buffer, cond func()
 						// Ideally, the close tag is TOP of tag stack
 						// In malformed HTML, it must not be, so iterate through the stack and remove the tag
 						for i := len(tagStack) - 1; i >= 0; i-- {
-							if tagStack[i] == tag {
+							if tagStack[i] == tag.String() {
 								// Found the tag
 								tagStack[i] = tagStack[len(tagStack)-1]
 								tagStack = tagStack[:len(tagStack)-1]
@@ -167,12 +168,12 @@ func filterTruncateHTMLHelper(value string, newOutput *bytes.Buffer, cond func()
 						}
 					}
 
-					newOutput.WriteString(tag)
+					newOutput.WriteString(tag.String())
 					newOutput.WriteString(">")
 				} else {
 					// Open tag
 
-					tag := ""
+					var tag strings.Builder
 
 					params := false
 					for idx < vLen {
@@ -194,7 +195,7 @@ func filterTruncateHTMLHelper(value string, newOutput *bytes.Buffer, cond func()
 							if c2 == ' ' {
 								params = true
 							} else {
-								tag += string(c2)
+								tag.WriteString(string(c2))
 							}
 						}
 
@@ -202,7 +203,7 @@ func filterTruncateHTMLHelper(value string, newOutput *bytes.Buffer, cond func()
 					}
 
 					// Add tag to stack
-					tagStack = append(tagStack, tag)
+					tagStack = append(tagStack, tag.String())
 				}
 			}
 		} else {
@@ -212,8 +213,7 @@ func filterTruncateHTMLHelper(value string, newOutput *bytes.Buffer, cond func()
 
 	finalize()
 
-	for i := len(tagStack) - 1; i >= 0; i-- {
-		tag := tagStack[i]
+	for _, tag := range slices.Backward(tagStack) {
 		// Close everything from the regular tag stack
 		newOutput.WriteString(fmt.Sprintf("</%s>", tag))
 	}
@@ -257,7 +257,7 @@ func filterTruncatewords(in, param *Value) (*Value, *Error) {
 	}
 	nlen := min(len(words), n)
 	out := make([]string, 0, nlen)
-	for i := 0; i < nlen; i++ {
+	for i := range nlen {
 		out = append(out, words[i])
 	}
 
@@ -674,10 +674,7 @@ func filterLinenumbers(in, param *Value) (*Value, *Error) {
 }
 
 func filterLjust(in, param *Value) (*Value, *Error) {
-	times := param.Integer() - in.Len()
-	if times < 0 {
-		times = 0
-	}
+	times := max(param.Integer()-in.Len(), 0)
 	if times > maxCharPadding {
 		return nil, &Error{
 			Sender:    "filter:ljust",
@@ -865,10 +862,10 @@ var reTag = regexp.MustCompile(`^[a-zA-Z]$`)
 
 func filterRemovetags(in, param *Value) (*Value, *Error) {
 	s := in.String()
-	tags := strings.Split(param.String(), ",")
+	tags := strings.SplitSeq(param.String(), ",")
 
 	// Strip only specific tags
-	for _, tag := range tags {
+	for tag := range tags {
 		if !reTag.MatchString(tag) {
 			return nil, &Error{
 				Sender:    "filter:removetags",
@@ -880,7 +877,7 @@ func filterRemovetags(in, param *Value) (*Value, *Error) {
 		if err != nil {
 			return nil, &Error{
 				Sender:    "filter:removetags",
-				OrigError: fmt.Errorf("removetags-filter regexp error with tag '%s': %v", tag, err),
+				OrigError: fmt.Errorf("removetags-filter regexp error with tag '%s': %w", tag, err),
 			}
 		}
 		s = re.ReplaceAllString(s, "")

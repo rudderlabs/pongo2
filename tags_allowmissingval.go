@@ -20,7 +20,7 @@ func (node *tagAllowMissingVal) Execute(ctx *ExecutionContext, writer TemplateWr
 	templateSet := ctx.template.set
 	currentTemplate, err2 := templateSet.FromBytes(temp.Bytes())
 	if err2 != nil {
-		return err2.(*Error)
+		return asPongoError(err2)
 	}
 	if err := currentTemplate.root.Execute(ctx, writer); err != nil {
 		return err

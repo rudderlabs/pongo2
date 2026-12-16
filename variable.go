@@ -20,9 +20,9 @@ const (
 )
 
 var (
-	typeOfValuePtr   = reflect.TypeOf(new(Value))
-	typeOfExecCtxPtr = reflect.TypeOf(new(ExecutionContext))
-	typeOfKwargsMap  = reflect.TypeOf(make(map[string]*Value))
+	typeOfValuePtr   = reflect.TypeFor[*Value]()
+	typeOfExecCtxPtr = reflect.TypeFor[*ExecutionContext]()
+	typeOfKwargsMap  = reflect.TypeFor[map[string]*Value]()
 )
 
 type variablePart struct {
@@ -373,7 +373,7 @@ func (vr *variableResolver) resolve(ctx *ExecutionContext) (*Value, error) {
 
 			if !isFunc {
 				// If current a pointer, resolve it
-				if current.Kind() == reflect.Ptr {
+				if current.Kind() == reflect.Pointer {
 					current = current.Elem()
 					if !current.IsValid() {
 						// Value is not valid (anymore)
@@ -708,7 +708,7 @@ func tryResolveFieldMapOrAttr(val reflect.Value, name string) (reflect.Value, bo
 	}
 
 	// If val is a pointer, deref it
-	if val.Kind() == reflect.Ptr {
+	if val.Kind() == reflect.Pointer {
 		val = val.Elem()
 		if !val.IsValid() {
 			return reflect.Value{}, false, false, isMap

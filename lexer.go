@@ -81,7 +81,7 @@ func (t *Token) String() string {
 		val = fmt.Sprintf("%s...%s", val[:10], val[len(val)-5:])
 	}
 
-	typ := ""
+	var typ string
 	switch t.Typ {
 	case TokenHTML:
 		typ = "HTML"

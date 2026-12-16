@@ -44,7 +44,7 @@ func AsSafeValue(i any) *Value {
 }
 
 func (v *Value) getResolvedValue() reflect.Value {
-	if v.val.IsValid() && v.val.Kind() == reflect.Ptr {
+	if v.val.IsValid() && v.val.Kind() == reflect.Pointer {
 		return v.val.Elem()
 	}
 	return v.val
@@ -442,7 +442,7 @@ func (v *Value) IterateOrder(fn func(idx, count int, key, value *Value) bool, em
 		var items valuesList
 
 		itemCount := v.getResolvedValue().Len()
-		for i := 0; i < itemCount; i++ {
+		for i := range itemCount {
 			items = append(items, &Value{val: v.getResolvedValue().Index(i)})
 		}
 
@@ -488,7 +488,7 @@ func (v *Value) IterateOrder(fn func(idx, count int, key, value *Value) bool, em
 				}
 			}
 
-			for i := 0; i < charCount; i++ {
+			for i := range charCount {
 				if !fn(i, charCount, &Value{val: reflect.ValueOf(string(rs[i]))}, nil) {
 					return
 				}
